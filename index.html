@@ -1,0 +1,888 @@
+<title>Belajar Rubik dari nol</title>
+<meta name="claude:search" content="Tutorial bergambar belajar kubus Rubik 3x3 dari nol dengan bahasa sederhana. Sepuluh pelajaran, satu per layar: bunga, salib putih, pojok putih, lapisan tengah, salib kuning, dan seterusnya. Setiap rumus punya animasi kubus 3D, ada latihan memutar kubus sendiri, dan kuis kecil di tiap pelajaran. Mirip kursus metode pemula lapis demi lapis.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: satu kolom sempit, satu pelajaran per layar, tombol lanjut menempel di bawah. Kubus 3D dipakai untuk demo rumus. */
+:root{
+  --bg:#eff1f4;--panel:#ffffff;--line:#d9dde4;--fg:#151922;--muted:#566070;
+  --accent:#1d5bff;--accent-fg:#ffffff;--good:#12794a;--chip:#eef1f6;--warn:#8a5a00;--warn-bg:#fff4dc;--good-bg:#e3f5ec;--bad:#c62828;--bad-bg:#fde9e7;
+  --stage-hi:#fbfbfd;--stage-lo:#dde1e9;--plastic:#14161b;
+  --cU:#f5c30f;--cD:#f4f5f2;--cF:#1fa65b;--cB:#1d59d4;--cR:#f4811f;--cL:#d9352c;--cX:#cdd2db;
+  --disp:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151b;--panel:#1b1f27;--line:#2b313c;--fg:#e8ebf1;--muted:#98a2b3;
+    --accent:#5b8cff;--accent-fg:#0b1020;--good:#3ccf86;--chip:#262c37;--warn:#ffd27a;--warn-bg:#3a2f12;--good-bg:#16362a;--bad:#ff6b60;--bad-bg:#3d1f1d;
+    --stage-hi:#2a303b;--stage-lo:#161a21;--cX:#3a4150;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151b;--panel:#1b1f27;--line:#2b313c;--fg:#e8ebf1;--muted:#98a2b3;
+  --accent:#5b8cff;--accent-fg:#0b1020;--good:#3ccf86;--chip:#262c37;--warn:#ffd27a;--warn-bg:#3a2f12;--good-bg:#16362a;--bad:#ff6b60;--bad-bg:#3d1f1d;
+  --stage-hi:#2a303b;--stage-lo:#161a21;--cX:#3a4150;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);
+  padding-block:20px 0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:600px;margin:0 auto}
+h1{font:700 1.5rem/1.15 var(--disp);margin:0}
+h2{font:700 1.55rem/1.2 var(--disp);margin:0 0 6px;text-wrap:balance}
+h3{font:700 1.05rem/1.3 var(--disp);margin:0 0 8px}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+.sub{margin:4px 0 14px;color:var(--muted)}
+.bar{display:flex;gap:3px;margin-bottom:6px}
+.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--accent)}
+.bar i.now{background:var(--accent);opacity:.55}
+.where{font-size:13px;color:var(--muted);margin-bottom:14px;letter-spacing:.04em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;min-width:0}
+.k{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.muted{color:var(--muted);font-size:14px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+ol,ul{margin:0;padding-left:22px;display:grid;gap:8px}
+b{font-weight:600}
+code,.mono{font-family:var(--disp);font-weight:700;letter-spacing:.02em}
+
+/* warna */
+[data-c=U]{--st:var(--cU)}[data-c=D]{--st:var(--cD)}[data-c=F]{--st:var(--cF)}
+[data-c=B]{--st:var(--cB)}[data-c=R]{--st:var(--cR)}[data-c=L]{--st:var(--cL)}[data-c=X]{--st:var(--cX)}
+.sw{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;background:var(--st);vertical-align:-.18em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);margin-right:2px}
+
+/* peta kubus */
+.net{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;max-width:420px;margin:0 auto}
+.cell{aspect-ratio:1;border-radius:3px;background:var(--st);display:flex;align-items:center;justify-content:center;
+  font:700 clamp(8px,2.4vw,13px)/1 var(--disp);color:#111}
+.cell[data-c=B],.cell[data-c=L]{color:#fff}
+.cell[data-c=X]{color:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:13px;color:var(--muted);margin-top:10px}
+
+/* tampilan atas */
+.tvs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tvs figure{margin:0;min-width:0}
+.tvs figcaption{text-align:center;font-size:13px;color:var(--muted);margin-bottom:4px}
+.tv{display:grid;grid-template-columns:.3fr 1fr 1fr 1fr .3fr;grid-template-rows:.3fr 1fr 1fr 1fr .3fr;gap:2px;aspect-ratio:1;width:100%;max-width:170px;margin:0 auto}
+.tv .cell{font-size:clamp(9px,2.8vw,14px);border-radius:4px}
+.tv .strip{background:var(--st);border-radius:3px}
+.mini{display:grid;grid-template-columns:repeat(3,26px);gap:2px}
+.mini i{width:26px;height:26px;border-radius:4px;background:var(--cX)}
+.mini i.y{background:var(--cU)}
+.pats{display:flex;flex-wrap:wrap;gap:14px 20px}
+.pats figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.pats figcaption{margin-top:4px}
+
+/* rumus */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.mv{display:flex;flex-direction:column;align-items:center;min-width:64px;border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:6px 8px}
+.mv b{font:700 1.2rem/1.2 var(--disp)}
+.mv i{font-style:normal;font-size:11px;line-height:1.25;color:var(--muted);text-align:center}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td:first-child{font:700 1rem/1.3 var(--disp);white-space:nowrap}
+
+/* demo 3D */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{font:inherit;font-size:14px;font-weight:600;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.stage{position:relative;height:clamp(250px,38vh,340px);border:1px solid var(--line);border-radius:14px;
+  background:radial-gradient(120% 90% at 50% 25%,var(--stage-hi),var(--stage-lo));
+  perspective:1100px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.floor{position:absolute;left:50%;bottom:14%;width:44%;height:5%;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.32),transparent 70%);pointer-events:none}
+.scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.scene.smooth{transition:transform .6s ease}
+.cubie{position:absolute;left:-32px;top:-32px;width:64px;height:64px;transform-style:preserve-3d}
+.f{position:absolute;inset:0;background:var(--plastic);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f.s::after{content:"";position:absolute;inset:4px;border-radius:7px;background:var(--st)}
+@media (prefers-reduced-motion:reduce){.scene.smooth{transition:none}}
+.demo-now{display:flex;align-items:center;gap:14px;margin:12px 0 8px;min-height:56px}
+.demo-now .big{font:700 2.2rem/1 var(--disp);min-width:2.4em;text-align:center}
+.demo-now .words{font-weight:600}
+.demo-now .cnt{font-size:13px;color:var(--muted);font-weight:400}
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{font:inherit;font-weight:600;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.viewbtn{margin-top:8px;font-size:13px;min-height:38px;padding:6px 10px}
+.casetext{margin:0 0 12px}
+
+/* dock */
+.dock{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.6fr;gap:10px;
+  padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);margin-top:4px}
+.dock .btn{min-height:52px}
+.dock .primary{font-size:1.05rem}
+details{margin:6px 0 14px}
+summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lchip{font:600 14px/1.2 var(--body);padding:8px 12px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer}
+.lchip.cur{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* latihan dan kuis */
+.pstat{margin:12px 0 8px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:14px}
+.pstat.done{background:var(--good-bg);color:var(--good)}
+.pbarw{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.pbarw i{display:block;height:100%;background:var(--accent)}
+.ppad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ppad .pm{min-height:44px;padding:6px 2px;font:700 15px/1 var(--disp)}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.prow3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.prow .btn,.prow3 .btn{min-height:44px;font-size:14px}
+.hintbox{margin-top:8px;padding:12px;border-radius:10px;background:var(--chip)}
+.hintbox p{margin:0 0 8px}
+.fixlink{display:block;margin-top:12px;font-size:14px;color:var(--accent);text-decoration:underline}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{font:inherit;text-align:left;color:var(--fg);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:48px;cursor:pointer}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{font-size:15px}.fb .btn{display:block;width:100%;margin-top:10px}
+</style>
+
+<main class="wrap">
+  <header>
+    <h1>Belajar Rubik dari nol</h1>
+    <p class="sub">Satu pelajaran per layar. Pelan-pelan saja, semua orang bisa.</p>
+  </header>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+  <p class="where" id="where"></p>
+  <section id="view" aria-live="polite"></section>
+  <details>
+    <summary>Daftar pelajaran</summary>
+    <div class="lchips" id="lchips"></div>
+  </details>
+  <nav class="dock" aria-label="Navigasi pelajaran">
+    <button class="btn" id="bBack">Kembali</button>
+    <button class="btn primary" id="bNext">Mulai</button>
+  </nav>
+</main>
+
+<script>
+const FL=['U','R','F','D','L','B'];
+const NORM={U:[0,-1,0],D:[0,1,0],F:[0,0,1],B:[0,0,-1],R:[1,0,0],L:[-1,0,0]};
+const FACES={U:['y',-1,-1],D:['y',1,1],L:['x',-1,-1],R:['x',1,1],F:['z',1,1],B:['z',-1,-1]};
+const AXI={x:0,y:1,z:2};
+const CSD=[[1,0],[0,1],[-1,0],[0,-1]];
+function rotM(ax,n){const [c,s]=CSD[((n%4)+4)%4];
+  if(ax==='x')return[[1,0,0],[0,c,-s],[0,s,c]];
+  if(ax==='y')return[[c,0,s],[0,1,0],[-s,0,c]];
+  return[[c,-s,0],[s,c,0],[0,0,1]]}
+const app=(M,v)=>[0,1,2].map(r=>M[r][0]*v[0]+M[r][1]*v[1]+M[r][2]*v[2]);
+function fpos(f,r,c){
+  if(f==='U')return[-1+c,-1,-1+r];
+  if(f==='D')return[-1+c,1,1-r];
+  if(f==='F')return[-1+c,-1+r,1];
+  if(f==='B')return[1-c,-1+r,-1];
+  if(f==='R')return[1,-1+r,1-c];
+  return[-1,-1+r,-1+c];
+}
+const key=(p,n)=>p.map(v=>v+0).join(',')+'|'+n.map(v=>v+0).join(',');
+const stick=[];
+for(const f of FL)for(let r=0;r<3;r++)for(let c=0;c<3;c++)stick.push({p:fpos(f,r,c),n:NORM[f],f});
+const idx=new Map(stick.map((s,i)=>[key(s.p,s.n),i]));
+const PERM={};
+for(const f of FL){
+  const [ax,layer,d]=FACES[f],Rm=rotM(ax,d),a=AXI[ax],perm=[...Array(54).keys()];
+  stick.forEach((s,i)=>{if(s.p[a]===layer)perm[idx.get(key(app(Rm,s.p),app(Rm,s.n)))]=i});
+  PERM[f]=perm;
+}
+function applyMove(state,m){
+  let st=state;
+  for(let k=0;k<m.t;k++){const p=PERM[m.f];st=st.map((_,j)=>st[p[j]])}
+  return st;
+}
+const applyMoves=(st,ms)=>ms.reduce(applyMove,st);
+function parseMoves(s){return s.trim().split(/\s+/).filter(Boolean).map(x=>({f:x[0],t:x[1]==='2'?2:(x[1]==="'"||x[1]==='′')?3:1}))}
+const invMoves=ms=>ms.slice().reverse().map(m=>({f:m.f,t:(4-m.t)%4}));
+const SOLVED=FL.flatMap(f=>Array(9).fill(f));
+function ringOf(f){
+  const c0=fpos(f,1,1);
+  const dir=(r,c)=>{const p=fpos(f,r,c);return[p[0]-c0[0],p[1]-c0[1],p[2]-c0[2]]};
+  const up=dir(0,1),rt=dir(1,2),dn=dir(2,1),lf=dir(1,0);
+  const g=(r,c,n)=>idx.get(key(fpos(f,r,c),n));
+  return{top:[0,1,2].map(c=>g(0,c,up)),bottom:[0,1,2].map(c=>g(2,c,dn)),
+    left:[0,1,2].map(r=>g(r,0,lf)),right:[0,1,2].map(r=>g(r,2,rt))};
+}
+/* kepingan: tepi dan pojok */
+const SLOTS=[];
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+  const nz=[x,y,z].filter(v=>v!==0).length;
+  if(nz<2)continue;
+  const normals=[];
+  if(x)normals.push([x,0,0]);if(y)normals.push([0,y,0]);if(z)normals.push([0,0,z]);
+  const st=normals.map(n=>idx.get(key([x,y,z],n)));
+  const faces=st.map(i=>stick[i].f);
+  SLOTS.push({pos:[x,y,z],st,faces,k:faces.slice().sort().join(''),corner:nz===3});
+}
+const SLOTBY=Object.fromEntries(SLOTS.map(s=>[s.k,s]));
+const HOLD=[{U:'U',D:'D',F:'F',R:'R',B:'B',L:'L'},{U:'U',D:'D',F:'R',R:'B',B:'L',L:'F'},
+  {U:'U',D:'D',F:'B',R:'L',B:'F',L:'R'},{U:'U',D:'D',F:'L',R:'F',B:'R',L:'B'}];
+const holdMoves=(ms,k)=>ms.map(m=>({f:HOLD[k][m.f],t:m.t}));
+const skey=(...fs)=>fs.slice().sort().join('');
+const lettersAt=(st,slot)=>slot.st.map(i=>st[i]);
+const sameSet=(a,b)=>a.slice().sort().join('')===b.slice().sort().join('');
+function findPiece(st,colors){
+  for(const s of SLOTS){if(s.corner===(colors.length===3)&&sameSet(lettersAt(st,s),colors))return s}
+  return null;
+}
+
+const FX={
+ "daisy": {
+  "K1": {
+   "pre": "F2 R2 B2 L2 U D U' F2",
+   "sol": "F2"
+  },
+  "K2": {
+   "pre": "F2 R2 B2 L2 D L' F' L",
+   "sol": "L' F L"
+  },
+  "K3R": {
+   "pre": "F2 R2 B2 L2 U D U' F",
+   "sol": "F'"
+  },
+  "K3F": {
+   "pre": "F2 R2 B2 L2 U L U' F2",
+   "sol": "U' R"
+  },
+  "K4": {
+   "pre": "F2 R2 B2 L2 U L U' F",
+   "sol": "F U' R"
+  }
+ },
+ "cross": {
+  "pre": "F2 R2 B2 L2 U",
+  "sol": "U' F2 R2 B2 L2"
+ },
+ "corner": {
+  "x1": {
+   "pre": "U R U' R'",
+   "slot": "FRU",
+   "white": "R"
+  },
+  "x2": {
+   "pre": "U R U' R' U R U' R'",
+   "slot": "DFR",
+   "white": "R"
+  },
+  "x3": {
+   "pre": "U R U' R' U R U' R' U R U' R'",
+   "slot": "FRU",
+   "white": "U"
+  },
+  "x4": {
+   "pre": "U R U' R' U R U' R' U R U' R' U R U' R'",
+   "slot": "DFR",
+   "white": "F"
+  },
+  "x5": {
+   "pre": "U R U' R' U R U' R' U R U' R' U R U' R' U R U' R'",
+   "slot": "FRU",
+   "white": "F"
+  }
+ },
+ "mid": {
+  "right": {
+   "pre": "F' U' F U R U R' U'",
+   "alg": "U R U' R' U' F' U F"
+  },
+  "left": {
+   "pre": "F U F' U' L' U' L U",
+   "alg": "U' L' U L U F U' F'"
+  }
+ },
+ "ycross": {
+  "dot": {
+   "pre": "F U R U' R' F' F U R U' R' F' B U L U' L' B'"
+  },
+  "L": {
+   "pre": "F U R U' R' F' F U R U' R' F'"
+  },
+  "line": {
+   "pre": "F U R U' R' F'"
+  }
+ },
+ "edges": {
+  "adj": {
+   "pre": "U' R U2 R' U' R U' R'"
+  },
+  "opp": {
+   "pre": "U' R U2 R' U' R U' R' U' B U2 B' U' B U' B' U' R U2 R' U' R U' R'"
+  }
+ },
+ "cpos": {
+  "pre": "L' U R U' L U R' U'"
+ },
+ "twist": {
+  "x2": {
+   "pre": "D' R' D R D' R' D R"
+  },
+  "x4": {
+   "pre": "D' R' D R D' R' D R D' R' D R D' R' D R"
+  }
+ }
+};
+(()=>{
+const $=id=>document.getElementById(id);
+const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LET={U:'K',D:'P',F:'H',B:'B',R:'O',L:'M'};
+const NAME={U:'atas',D:'bawah',F:'depan',B:'belakang',R:'kanan',L:'kiri'};
+const sym=m=>m.f+(m.t===1?'':m.t===2?'2':'′');
+const algText=s=>parseMoves(s).map(sym).join(' ');
+const stFrom=pre=>applyMoves(SOLVED,parseMoves(pre));
+const rep=(s,n)=>Array(n).fill(s).join(' ');
+const WORD={
+  U:{1:'atas, depan geser ke kiri',3:'atas, depan geser ke kanan'},
+  D:{1:'bawah, depan geser ke kanan',3:'bawah, depan geser ke kiri'},
+  R:{1:'kanan, depan naik',3:'kanan, depan turun'},
+  L:{1:'kiri, depan turun',3:'kiri, depan naik'},
+  F:{1:'depan, atas geser ke kanan',3:'depan, atas geser ke kiri'},
+  B:{1:'belakang, atas geser ke kiri',3:'belakang, atas geser ke kanan'}};
+const wordOf=m=>m.t===2?'sisi '+NAME[m.f]+', putar dua kali (180°)':WORD[m.f][m.t];
+const short=m=>m.t===2?NAME[m.f]+' 2x':NAME[m.f].split(' ')[0]+(m.t===1?'':' balik');
+const cleanups=[];
+const clean=()=>{while(cleanups.length)try{cleanups.pop()()}catch(e){}};
+
+/* ---------- gambar datar ---------- */
+const FO={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]};
+function netEl(st,keep){
+  const g=h('div','net');
+  FL.forEach((f,fi)=>{const [r0,c0]=FO[f];
+    for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+      const i=fi*9+r*3+c,d=h('div','cell');
+      d.style.gridRow=(r0+r+1)+'';d.style.gridColumn=(c0+c+1)+'';
+      if(keep(i)){d.dataset.c=st[i];d.textContent=LET[st[i]]}else d.dataset.c='X';
+      g.appendChild(d);
+    }});
+  return g;
+}
+function legend(){
+  const d=h('div','legend');
+  for(const f of ['U','D','F','B','R','L'])d.insertAdjacentHTML('beforeend','<span><i class="sw" data-c="'+f+'"></i>'+LET[f]+' '+({U:'kuning',D:'putih',F:'hijau',B:'biru',R:'oranye',L:'merah'})[f]+'</span>');
+  return d;
+}
+function topView(st){
+  const g=h('div','tv'),R=ringOf('U');
+  const put=(i,row,col,cls)=>{const d=h('div',cls||'cell');d.dataset.c=st[i];if(!cls)d.textContent=LET[st[i]];d.style.gridRow=row+'';d.style.gridColumn=col+'';g.appendChild(d)};
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)put(r*3+c,r+2,c+2);
+  for(let i=0;i<3;i++){put(R.top[i],1,i+2,'strip');put(R.bottom[i],5,i+2,'strip');put(R.left[i],i+2,1,'strip');put(R.right[i],i+2,5,'strip')}
+  return g;
+}
+/* mask untuk gambar tujuan */
+const E=(a,b)=>SLOTBY[skey(a,b)];
+const idxOn=(slot,f)=>slot.st.find(i=>stick[i].f===f);
+const CEN=new Set([4,13,22,31,40,49]);
+const mid4=[['F','R'],['F','L'],['B','R'],['B','L']].map(([a,b])=>E(a,b));
+const dEdges=['F','R','B','L'].map(x=>E('D',x)),uEdges=['F','R','B','L'].map(x=>E('U',x));
+const dCorners=SLOTS.filter(s=>s.corner&&s.faces.includes('D')),uCorners=SLOTS.filter(s=>s.corner&&s.faces.includes('U'));
+const setOf=(...lists)=>{const s=new Set(CEN);for(const l of lists)for(const i of l)s.add(i);return s};
+const all=(slots)=>slots.flatMap(s=>s.st);
+const layer1=[...all(dEdges),...all(dCorners)];
+const M={
+  daisy:setOf(uEdges.map(s=>idxOn(s,'U'))),
+  cross:setOf(all(dEdges)),
+  corners:setOf(layer1),
+  middle:setOf(layer1,all(mid4)),
+  ycross:setOf(layer1,all(mid4),uEdges.map(s=>idxOn(s,'U'))),
+  yedges:setOf(layer1,all(mid4),all(uEdges)),
+  ycpos:setOf(layer1,all(mid4),all(uEdges),all(uCorners).filter(i=>stick[i].f!=='U')),
+  full:new Set([...Array(54).keys()])
+};
+const goalCard=(label,st,mask)=>{const c=h('div','card','<span class="k">'+label+'</span>');c.appendChild(netEl(st,i=>mask.has(i)));c.appendChild(legend());return c};
+
+/* ---------- kubus 3D ---------- */
+function Viewer(host){
+  const stage=h('div','stage','<div class="floor"></div>'),scene=h('div','scene');stage.appendChild(scene);host.appendChild(stage);
+  const N=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,-1,0],[0,1,0]];
+  const FT=['translateZ(32px)','rotateY(180deg) translateZ(32px)','rotateY(90deg) translateZ(32px)','rotateY(-90deg) translateZ(32px)','rotateX(90deg) translateZ(32px)','rotateX(-90deg) translateZ(32px)'];
+  const cubs=[],stk=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+    const el=h('div','cubie'),cub={p:[x,y,z],el};cubs.push(cub);
+    for(let i=0;i<6;i++){
+      const n=N[i],d=h('div','f'),outer=x*n[0]+y*n[1]+z*n[2]===1;
+      d.style.transform=FT[i];
+      if(outer){d.classList.add('s');d.__si=idx.get(key([x,y,z],n));stk.push(d)}
+      el.appendChild(d);
+    }
+    scene.appendChild(el);
+  }
+  const place=c=>'translate3d('+c.p[0]*64+'px,'+c.p[1]*64+'px,'+c.p[2]*64+'px)';
+  const resetT=()=>{for(const c of cubs)c.el.style.transform=place(c)};
+  let rx=-28,ry=-38,k=1,back=false;
+  const view=()=>{scene.style.transform='scale('+k+') rotateX('+rx+'deg) rotateY('+ry+'deg)'};
+  const fit=()=>{const r=stage.getBoundingClientRect();if(r.width)k=Math.max(.5,Math.min(1.5,Math.min(r.width,r.height)/330));view()};
+  let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(stage)}
+  let drag=null;
+  stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};scene.classList.remove('smooth');try{stage.setPointerCapture(e.pointerId)}catch(err){}});
+  stage.addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-drag.x)*.5;rx=Math.max(-89,Math.min(89,rx-(e.clientY-drag.y)*.5));drag.x=e.clientX;drag.y=e.clientY;view()});
+  const end=()=>{drag=null};stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+  resetT();fit();
+  return{
+    paint(st){for(const d of stk)d.dataset.c=st[d.__si];resetT()},
+    turnView(){back=!back;ry=back?142:-38;rx=-28;scene.classList.add('smooth');view();setTimeout(()=>scene.classList.remove('smooth'),700);return back},
+    animate(m){
+      return new Promise(res=>{
+        const [ax,layer,d]=m.whole?['y',0,-1]:FACES[m.f],a=AXI[ax],q=m.t===3?-1:m.t;
+        const lay=m.whole?cubs:cubs.filter(c=>c.p[a]===layer),target=d*q*90,dur=RM?60:(m.t===2?560:380),t0=performance.now();
+        const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+        (function step(now){
+          const t=Math.min(1,(now-t0)/dur),ang=target*ease(t);
+          for(const c of lay)c.el.style.transform='rotate'+ax.toUpperCase()+'('+ang+'deg) '+place(c);
+          if(t<1)requestAnimationFrame(step);else res();
+        })(t0);
+      });
+    },
+    destroy(){if(ro)ro.disconnect()}
+  };
+}
+/* ---------- demo: kubus + kontrol ---------- */
+function Demo(host,opt){
+  const ms=parseMoves(opt.moves),states=[stFrom(opt.pre)];
+  for(const m of ms)states.push(applyMove(states[states.length-1],m));
+  const wrap=h('div');host.appendChild(wrap);
+  const V=Viewer(wrap);
+  const now=h('div','demo-now','<div class="big" id="dbig"></div><div><div class="words" id="dwords"></div><div class="cnt" id="dcnt"></div></div>');
+  wrap.appendChild(now);
+  const ctrl=h('div','ctrl');
+  const bReset=h('button','btn','Ulangi'),bStep=h('button','btn','Langkah'),bPlay=h('button','btn primary','Putar otomatis');
+  ctrl.append(bReset,bStep,bPlay);wrap.appendChild(ctrl);
+  const bView=h('button','btn viewbtn','Lihat dari belakang');wrap.appendChild(bView);
+  if(opt.top){
+    const t=h('div','tvs');
+    const f1=h('figure','','<figcaption>Sebelum (dilihat dari atas)</figcaption>'),f2=h('figure','','<figcaption>Sesudah</figcaption>');
+    f1.appendChild(topView(states[0]));f2.appendChild(topView(states[states.length-1]));t.append(f1,f2);wrap.appendChild(t);
+  }
+  const big=now.querySelector('#dbig'),words=now.querySelector('#dwords'),cnt=now.querySelector('#dcnt');
+  let cur=0,busy=false,playing=false,timer=null,dead=false;
+  const upd=()=>{
+    V.paint(states[cur]);
+    if(cur<ms.length){big.textContent=sym(ms[cur]);words.textContent='Berikutnya: '+wordOf(ms[cur]);cnt.textContent='Gerakan '+(cur+1)+' dari '+ms.length}
+    else{big.textContent='✓';words.textContent='Selesai. Tekan Ulangi untuk melihat lagi.';cnt.textContent=ms.length+' gerakan'}
+    bStep.disabled=busy||cur>=ms.length;bReset.disabled=busy;
+    bPlay.textContent=playing?'Berhenti':'Putar otomatis';bPlay.disabled=false;
+  };
+  async function step(){
+    if(busy||cur>=ms.length||dead)return;
+    busy=true;upd();big.textContent=sym(ms[cur]);words.textContent=wordOf(ms[cur]);
+    await V.animate(ms[cur]);
+    if(dead)return;
+    cur++;busy=false;upd();
+  }
+  function stop(){playing=false;clearTimeout(timer)}
+  async function loop(){
+    if(!playing||dead)return;
+    if(cur>=ms.length){playing=false;upd();return}
+    await step();
+    if(playing&&!dead)timer=setTimeout(loop,RM?150:500);
+  }
+  bStep.addEventListener('click',()=>{stop();step()});
+  bReset.addEventListener('click',()=>{if(busy)return;stop();cur=0;upd()});
+  bPlay.addEventListener('click',()=>{
+    if(playing){stop();upd();return}
+    if(busy)return;
+    if(cur>=ms.length)cur=0;
+    playing=true;upd();loop();
+  });
+  bView.addEventListener('click',()=>{const b=V.turnView();bView.textContent=b?'Lihat dari depan':'Lihat dari belakang'});
+  upd();
+  const destroy=()=>{dead=true;stop();V.destroy()};
+  cleanups.push(destroy);
+  return{destroy};
+}
+function Cases(host,cases,startAt){
+  const tabs=h('div','tabs'),body=h('div');host.append(tabs,body);
+  let cur=-1,demoHost=null,prev=null;
+  const btns=cases.map((c,i)=>{
+    const b=h('button','tab',c.label);b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>show(i));tabs.appendChild(b);return b;
+  });
+  function show(i){
+    if(i===cur)return;
+    if(prev){prev.destroy();prev=null}
+    cur=i;btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+    body.innerHTML='';
+    const c=cases[i];
+    body.appendChild(h('p','casetext',c.text));
+    if(c.alg)body.appendChild(algChips(c.alg));
+    const dh=h('div');dh.style.marginTop='12px';body.appendChild(dh);
+    prev=Demo(dh,c);
+  }
+  show(startAt||0);
+}
+function algChips(alg,title){
+  const d=h('div','chips');
+  for(const m of parseMoves(alg)){
+    d.appendChild(h('div','mv','<b>'+sym(m)+'</b><i>'+(m.t===2?NAME[m.f]+', 2 kali':WORD[m.f][m.t])+'</i>'));
+  }
+  return d;
+}
+const card=(title,...nodes)=>{const c=h('div','card',title?'<h3>'+title+'</h3>':'');for(const n of nodes)c.appendChild(typeof n==='string'?h('p','',n):n);return c};
+const ol=items=>{const o=h('ol');for(const t of items)o.appendChild(h('li','',t));return o};
+const ul=items=>{const o=h('ul');for(const t of items)o.appendChild(h('li','',t));return o};
+const warn=t=>h('div','warn',t);
+
+/* ---------- pelajaran ---------- */
+const A_W="R U R' U'",RIGHT="U R U' R' U' F' U F",LEFT="U' L' U L U F U' F'",
+  A5="F R U R' U' F'",A6="R U R' U R U2 R' U",A7="U R U' L' U R' U' L",A8="R' D' R D";
+const SOLV=SOLVED.slice();
+const D0=stFrom("F2 R2 B2 L2");
+
+const LESSONS=[
+{t:'Kenalan sama kubus',build(v){
+  v.appendChild(card('Tujuan belajar','Kubus Rubik dianggap selesai kalau tiap sisi cuma punya satu warna. Kita akan sampai ke sana dengan 8 langkah kecil. Satu langkah, satu rumus.'));
+  v.appendChild(card('Ada 3 jenis kepingan',ul([
+    '<b>Tengah</b>: 1 warna. Ada 6. <b>Tidak pernah pindah.</b> Dia yang menentukan warna sisinya.',
+    '<b>Pinggir</b>: 2 warna. Ada 12.',
+    '<b>Pojok</b>: 3 warna. Ada 8.'])));
+  const c1=card('Cara memegang kubus','Selama belajar, pegang kubus begini: <b>kuning di atas</b>, <b>hijau menghadap kamu</b>. Merah di kiri, oranye di kanan, biru di belakang, putih di bawah.');
+  c1.appendChild(netEl(SOLV,()=>true));c1.appendChild(legend());
+  c1.appendChild(h('p','muted','Tiap kotak diberi huruf warna supaya gampang dibaca. Kubus bening juga jadi jelas.'));v.appendChild(c1);
+  const c2=card('Huruf pada rumus','Setiap sisi punya satu huruf.');
+  const t=h('table','','<tr><th>Huruf</th><th>Sisi</th></tr>'+[['U','Atas'],['D','Bawah'],['F','Depan'],['B','Belakang'],['R','Kanan'],['L','Kiri']].map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join(''));
+  c2.appendChild(t);
+  c2.appendChild(ul(['Huruf saja: putar sisi itu <b>seperempat putaran searah jarum jam</b>. Lihat sisinya dari luar.','Huruf + ′ (misalnya R′): putar <b>kebalikannya</b>.','Huruf + 2 (misalnya F2): putar <b>dua kali</b> (setengah putaran).']));
+  c2.lastChild.style.marginTop='10px';v.appendChild(c2);
+  const c3=card('Gerakan dalam kata-kata','Kalau lupa arahnya, lihat tabel ini:');
+  c3.appendChild(h('table','','<tr><th>Gerakan</th><th>Artinya</th></tr>'+['R',"R'",'L',"L'",'U',"U'",'F',"F'",'D',"D'"].map(s=>{const m=parseMoves(s)[0];return '<tr><td>'+sym(m)+'</td><td>'+NAME[m.f][0].toUpperCase()+NAME[m.f].slice(1)+': '+WORD[m.f][m.t].split(', ')[1]+'</td></tr>'}).join('')));
+  v.appendChild(c3);
+  const c4=card('Coba lihat','Ini 4 gerakan: <b>R U R′ U′</b>. Tekan Putar otomatis dan perhatikan sisi mana yang bergerak.');
+  const dh=h('div');dh.style.marginTop='12px';c4.appendChild(dh);Demo(dh,{pre:'',moves:A_W});v.appendChild(c4);
+  v.appendChild(warn('Di tengah rumus, kubus akan terlihat berantakan. Itu normal. Tunggu sampai rumusnya selesai.'));
+}},
+{t:'Bunga',build(v){
+  v.appendChild(goalCard('Tujuan: bunga di atas',D0,M.daisy));
+  v.appendChild(card('Caranya',ol([
+    'Tengah atas kuning. Cari 4 kepingan <b>pinggir yang ada putihnya</b>: putih-hijau, putih-merah, putih-biru, putih-oranye.',
+    'Bawa satu per satu ke atas, mengelilingi kuning. Kotak <b>putihnya harus menghadap atas</b>. Itu kelopak bunga.',
+    'Lihat posisi putihnya sekarang, lalu pilih kasusnya di bawah.',
+    'Ulangi sampai ada 4 kelopak.']),
+    warn('Sebelum memasukkan kelopak baru, tempat di atasnya harus <b>kosong</b> (belum ada kelopak). Putar lapisan atas untuk memindahkan tempat kosongnya.')));
+  const c=h('div','card','<h3>Pilih kasus</h3><p class="muted">Putar seluruh kubus (bukan lapisannya) sampai kepingannya ada di posisi yang disebut.</p>');
+  v.appendChild(c);
+  const d=FX.daisy;
+  Cases(c,[
+    {label:'A. Putih di bawah',text:'Putih menghadap <b>bawah</b>. Pegang supaya kepingannya ada di <b>depan-bawah</b>. Putar atas sampai tempat di atasnya kosong. Lalu putar sisi depan 2 kali.',pre:d.K1.pre,moves:d.K1.sol},
+    {label:'B. Bawah, putih ke samping',text:'Kepingan ada di lapisan bawah, putihnya menghadap <b>samping</b>. Pegang supaya ada di <b>kiri-bawah</b> dan putihnya menghadap ke kiri. Pastikan tempat atas-depan kosong, lalu lakukan rumus ini:',pre:d.K2.pre,moves:d.K2.sol,alg:d.K2.sol},
+    {label:'C. Tengah, putih ke kanan',text:'Kepingan ada di lapisan tengah. Pegang supaya ada di <b>depan-kanan</b> dengan putih menghadap <b>kanan</b>. Pastikan atas-depan kosong, lalu putar depan berlawanan arah jarum jam.',pre:d.K3R.pre,moves:d.K3R.sol},
+    {label:'D. Tengah, putih ke depan',text:'Sama, tapi putihnya menghadap <b>depan</b>. Putar atas sampai tempat atas-kanan kosong, lalu putar sisi kanan.',pre:d.K3F.pre,moves:d.K3F.sol},
+    {label:'E. Atas, putih ke samping',text:'Kepingan sudah di atas tapi putihnya menghadap <b>samping</b>. Pegang supaya ada di <b>atas-depan</b> dengan putih menghadap depan. Putar sisi depan sekali supaya turun ke lapisan tengah, lalu ikuti kasus D.',pre:d.K4.pre,moves:d.K4.sol}
+  ],0);
+}},
+{t:'Salib putih',build(v){
+  v.appendChild(goalCard('Tujuan: salib putih di bawah',stFrom(''),M.cross));
+  v.appendChild(card('Caranya',ol([
+    'Lihat satu kelopak putih. Perhatikan warna kecil di <b>sisi sampingnya</b> (bukan yang putih).',
+    'Putar lapisan atas sampai warna kecil itu <b>sama dengan warna tengah</b> di sisi itu.',
+    'Putar sisi itu <b>2 kali</b>. Kelopaknya turun ke bawah.',
+    'Ulangi untuk keempat kelopak.']),
+    warn('Salib bawah selesai kalau tiap kepingan putih di bawah, dan warna di sisi sampingnya sama dengan tengah sisi itu. Dilihat dari samping, garis warnanya lurus.')));
+  const c=h('div','card','<h3>Contoh</h3><p class="muted">Bunga yang kelopaknya sudah cocok. Putar atas ke posisi cocok, lalu putar tiap sisi 2 kali.</p>');
+  v.appendChild(c);
+  const dh=h('div');dh.style.marginTop='12px';c.appendChild(dh);
+  Demo(dh,{pre:FX.cross.pre,moves:FX.cross.sol});
+}},
+{t:'Pojok putih',build(v){
+  v.appendChild(goalCard('Tujuan: seluruh lapisan putih',stFrom(''),M.corners));
+  v.appendChild(card('Caranya',ol([
+    'Cari pojok yang ada <b>putihnya</b>. Lihat 2 warna lainnya.',
+    'Cari tempat di bawah, di antara 2 warna tengah itu. Putar <b>seluruh kubus</b> sampai tempat itu ada di <b>kanan-bawah-depan</b>.',
+    'Kalau pojoknya sudah di lapisan bawah tapi salah tempat atau miring: putar seluruh kubus sampai pojok itu ada di <b>kanan-bawah-depan</b>, lakukan rumus <b>sekali</b> supaya naik ke atas, lalu kembali ke langkah 2.',
+    'Kalau pojoknya di atas: putar lapisan atas sampai pojok ada <b>tepat di atas tempatnya</b> (atas-kanan-depan).',
+    'Ulangi rumus <b>R U R′ U′</b> sampai putihnya menghadap bawah. Jumlah ulangnya tergantung posisi putih, lihat di bawah.',
+    'Lakukan untuk keempat pojok putih.']),
+    warn('Selama mengulang, kubus akan terlihat berantakan. Biarkan. Berhenti tepat saat pojoknya sudah pas.')));
+  const c=h('div','card','<h3>Rumusnya</h3>');c.appendChild(algChips(A_W));
+  c.appendChild(h('p','muted','Pojok sudah di atas tempatnya. Lihat di mana putihnya:'));
+  c.lastChild.style.margin='12px 0 10px';v.appendChild(c);
+  const x=FX.corner;
+  Cases(c,[
+    {label:'Putih ke kanan',text:'Putih menghadap <b>kanan</b>: ulangi rumus <b>1 kali</b>.',pre:x.x1.pre,moves:A_W},
+    {label:'Putih ke atas',text:'Putih menghadap <b>atas</b>: ulangi rumus <b>3 kali</b>.',pre:x.x3.pre,moves:rep(A_W,3)},
+    {label:'Putih ke depan',text:'Putih menghadap <b>depan</b>: ulangi rumus <b>5 kali</b>.',pre:x.x5.pre,moves:rep(A_W,5)},
+    {label:'Pojok nyangkut',text:'Pojok sudah di bawah tapi miring atau salah tempat. Lakukan rumus <b>1 kali</b> supaya naik ke atas, lalu kembali ke langkah 2.',pre:x.x2.pre,moves:A_W}
+  ],0);
+}},
+{t:'Lapisan tengah',build(v){
+  v.appendChild(goalCard('Tujuan: dua lapisan bawah selesai',stFrom(''),M.middle));
+  v.appendChild(card('Caranya',ol([
+    'Cari pinggir di lapisan atas yang <b>tidak ada kuningnya</b>.',
+    'Putar lapisan atas sampai warna di <b>sisi sampingnya</b> sama dengan warna tengah sisi itu. Lalu putar seluruh kubus supaya sisi itu menghadap kamu.',
+    'Lihat warna di atasnya. Kalau sama dengan tengah <b>kanan</b>, pakai rumus kanan. Kalau sama dengan tengah <b>kiri</b>, pakai rumus kiri.',
+    'Ulangi sampai empat pinggir tengah selesai.']),
+    warn('Tidak ada pinggir tanpa kuning di atas, tapi tengah belum selesai? Berarti ada pinggir yang salah tempat di tengah. Pegang supaya pinggir itu ada di <b>depan-kanan</b>, lakukan rumus kanan satu kali supaya dia keluar ke atas, lalu mulai lagi.')));
+  const c=h('div','card','<h3>Dua rumus</h3>');v.appendChild(c);
+  Cases(c,[
+    {label:'Ke kanan',text:'Warna atas pinggir sama dengan tengah <b>kanan</b>:',pre:FX.mid.right.pre,moves:FX.mid.right.alg,alg:FX.mid.right.alg},
+    {label:'Ke kiri',text:'Warna atas pinggir sama dengan tengah <b>kiri</b>:',pre:FX.mid.left.pre,moves:FX.mid.left.alg,alg:FX.mid.left.alg}
+  ],0);
+}},
+{t:'Salib kuning',build(v){
+  const c0=card('Tujuan: salib kuning di atas','Kuning di atas boleh belum cocok sisinya. Yang penting 4 pinggir atas berwarna kuning menghadap atas, membentuk plus.');
+  const pats=h('div','pats');
+  const P=(name,on)=>{const f=h('figure'),m=h('div','mini');for(let i=0;i<9;i++)m.appendChild(h('i',on.includes(i)?'y':''));f.appendChild(m);f.appendChild(h('figcaption','',name));return f};
+  pats.append(P('Titik',[4]),P('Huruf L',[4,1,3]),P('Garis',[4,3,5]),P('Salib (tujuan)',[4,1,3,5,7]));
+  c0.appendChild(pats);v.appendChild(c0);
+  v.appendChild(card('Caranya',ol([
+    'Lihat pola kuning di atas: titik, huruf L, atau garis.',
+    '<b>Titik</b>: langsung lakukan rumus sekali.',
+    '<b>Huruf L</b>: pegang supaya ujung L ada di <b>belakang dan kiri</b> (seperti gambar), lalu lakukan rumus.',
+    '<b>Garis</b>: pegang supaya garisnya <b>mendatar</b> (kiri ke kanan), lalu lakukan rumus.',
+    'Lihat polanya lagi. Ulangi sampai jadi salib.'])));
+  const c=h('div','card','<h3>Rumusnya</h3>');c.appendChild(algChips(A5));c.lastChild.style.marginBottom='12px';v.appendChild(c);
+  Cases(c,[
+    {label:'Titik',text:'Titik berubah jadi huruf L (kadang di sisi lain, putar kubusnya).',pre:FX.ycross.dot.pre,moves:A5,top:true},
+    {label:'Huruf L',text:'Pegang dengan L di belakang-kiri. Hasilnya garis.',pre:FX.ycross.L.pre,moves:A5,top:true},
+    {label:'Garis',text:'Pegang dengan garis mendatar. Hasilnya salib.',pre:FX.ycross.line.pre,moves:A5,top:true}
+  ],0);
+}},
+{t:'Sejajarkan tepi kuning',build(v){
+  v.appendChild(goalCard('Tujuan: sisi 4 pinggir atas cocok',stFrom(''),M.yedges));
+  v.appendChild(card('Caranya',ol([
+    'Putar <b>hanya lapisan atas</b> sampai warna samping pinggir atas sama dengan tengah sisinya. Cari posisi dengan kecocokan terbanyak.',
+    'Kalau <b>keempatnya cocok</b>, selesai.',
+    'Kalau <b>dua cocok dan bersebelahan</b>: pegang supaya yang cocok ada di <b>belakang dan kanan</b>, lalu lakukan rumus.',
+    'Kalau <b>dua cocok tapi berseberangan</b>: lakukan rumus sekali dari posisi mana saja.',
+    'Setelah rumus, ulangi dari langkah 1.'])));
+  const c=h('div','card','<h3>Rumusnya</h3>');c.appendChild(algChips(A6));c.lastChild.style.marginBottom='12px';v.appendChild(c);
+  Cases(c,[
+    {label:'Dua bersebelahan',text:'Yang cocok ada di belakang (biru) dan kanan (oranye). Lakukan rumus.',pre:FX.edges.adj.pre,moves:A6,top:true},
+    {label:'Dua berseberangan',text:'Yang cocok ada di depan dan belakang. Lakukan rumus sekali, lalu cek lagi.',pre:FX.edges.opp.pre,moves:A6,top:true}
+  ],0);
+}},
+{t:'Pindahkan pojok kuning',build(v){
+  v.appendChild(goalCard('Tujuan: pojok kuning di tempat yang benar',stFrom(''),M.ycpos));
+  v.appendChild(card('Caranya','Kuning di pojok boleh masih miring. Yang penting <b>tiap pojok ada di tempatnya</b>: tiga warna pojok itu cocok dengan tiga tengah di sekelilingnya.',ol([
+    'Periksa tiap pojok kuning. Apakah 3 warnanya cocok dengan 3 tengah di sekitarnya?',
+    'Kalau <b>keempatnya</b> sudah di tempat, lanjut ke pelajaran berikutnya.',
+    'Kalau <b>satu</b> sudah di tempat: pegang supaya dia ada di <b>depan-kanan-atas</b>, lalu lakukan rumus.',
+    'Kalau <b>tidak ada</b> yang di tempat: lakukan rumus sekali dari posisi mana saja. Lalu akan ada satu yang pas, ulangi seperti di atas.',
+    'Ulangi rumus sampai keempatnya di tempat.'])));
+  const c=h('div','card','<h3>Rumusnya</h3>');c.appendChild(algChips(A7));c.lastChild.style.marginBottom='12px';v.appendChild(c);
+  Cases(c,[{label:'Contoh',text:'Pojok yang sudah pas ada di depan-kanan-atas. Tiga pojok lain berputar tempat.',pre:FX.cpos.pre,moves:A7,top:true}],0);
+}},
+{t:'Putar pojok kuning',build(v){
+  v.appendChild(goalCard('Tujuan: kubus selesai',stFrom(''),M.full));
+  v.appendChild(card('Caranya',ol([
+    'Pegang supaya pojok kuning yang <b>belum menghadap atas</b> ada di <b>depan-kanan-atas</b>.',
+    'Ulangi rumus <b>R′ D′ R D</b> sampai kuningnya menghadap atas. Biasanya <b>2 kali</b> atau <b>4 kali</b>.',
+    'Putar <b>hanya lapisan atas</b> (jangan seluruh kubus) sampai pojok berikutnya yang belum kuning ada di depan-kanan-atas.',
+    'Ulangi untuk tiap pojok. Berhenti kalau semuanya sudah kuning.',
+    'Terakhir, putar lapisan atas sampai semua sisi cocok.']),
+    warn('Penting: jangan putar seluruh kubus di tengah-tengah ini. Kubus akan terlihat berantakan sampai pojok terakhir. Percaya saja pada rumusnya.')));
+  const c=h('div','card','<h3>Rumusnya</h3>');c.appendChild(algChips(A8));c.lastChild.style.marginBottom='12px';v.appendChild(c);
+  Cases(c,[
+    {label:'Ulangi 2 kali',text:'Kuning menghadap kanan: ulangi rumus 2 kali.',pre:FX.twist.x2.pre,moves:rep(A8,2),top:true},
+    {label:'Ulangi 4 kali',text:'Kuning menghadap depan: ulangi rumus 4 kali.',pre:FX.twist.x4.pre,moves:rep(A8,4),top:true}
+  ],0);
+}},
+{t:'Selesai!',build(v){
+  const c=card('Kamu sudah mengenal semua langkahnya','Delapan langkah kecil: bunga, salib putih, pojok putih, lapisan tengah, salib kuning, tepi kuning, pojok pindah, pojok putar.');
+  c.appendChild(netEl(SOLV,()=>true));c.appendChild(legend());v.appendChild(c);
+  v.appendChild(card('Latihan supaya lancar',ul([
+    'Acak kubusmu sedikit saja (5 gerakan), lalu selesaikan dengan langkah-langkah tadi.',
+    'Sering lihat ulang pelajaran yang paling membingungkan. Wajar kalau butuh beberapa kali.',
+    'Rumus lama-lama terhapal di tangan. Tidak perlu dihafal dari awal.'])));
+  v.appendChild(card('Mau latihan di layar?','Pakai game <b>Rubik Solver 3D</b> untuk mengacak dan memutar kubus virtual, lengkap dengan petunjuk. <a href="https://claude.ai/artifact/KCj4aQBsnNZpmB8xe6S2SK" target="_blank" rel="noopener">Buka game-nya</a>.'));
+  v.appendChild(card('Punya kubus asli yang sudah acak?','Pakai <b>Rubik Fixer 3D</b>. Warnai kubus 3D sesuai kubusmu, lalu aplikasi mencarikan langkah untuk membetulkannya. <a href="'+FIXURL+'" target="_blank" rel="noopener">Buka Rubik Fixer</a>.'));
+}}
+];
+
+/* ---------- latihan interaktif ---------- */
+const PR={"daisy":["FBUDUDULBDRLRRFBFRLURUFFFBDDDLBDDBFURLBULRURLFLDLBBFUR","LLRRUBRURFLBURRLBDBLUDFBLDFDBUFDRFRRBDDFLFLUBUDUUBLFFD","BULBUFULDFRUDRDLUUFBRRFFRUBURDLDBLRFDDLFLBDUBBFRLBLRDF","LRBBUDRRFRRRBRDUBBFFDLFRUFLBLFBDLDDLDDUULUFURDUBLBFUFL","UFLDUURLRBRBBRBURDFDDRFUFLRDFBDDBBURFBURLFLFLDULLBDFLU","RBULUFDRBURFDRULLFLBLUFRBLFLFUDDDDLDUUFFLBBFDRDBRBURBR","UFDBURBFLUFRRRDLLBLLFLFUBDURBBLDULURRRDRLDDBUFUFFBDDBF","URDFUFBRDBLBURLURRUDLBFLLBLFUFLDUUFFRRLFLDRBDRBFDBUDDB"],"cross":["LDUDUDFDDLRFRRRBLFRBFLFURULBLUBDBBFUDLDULFURDRFBFBBLUR","FDDDUDBDRBLFLRUULDUFDFFBBRFRBRLDUDRLLRLRLURFULBUBBFBUF","DDFDUDFDDFBUFRULUFDFRRFRRUUURBBDBDFRBRLULBBLBLLLLBFULR","DDBDUDFDUBBLBRUBBDULRRFUDFRFRDFDLLRLLFRULBFLRURFFBLBUU","DDDDUDDDFUBFFRBURDRLRLFURULUBFRDBLURBRBRLFUFBLFLLBUFLB","UDUDUDBDFDLRLRFRRLLBLFFBFUURFFBDURBFLRDULRDRDBFBLBLUUB","RDUDUDFDRUBBFRFLURULBBFLFUFDRUUDBDBDDRRFLRLLLLFFRBUBLB","LDDDUDFDRBLLLRRFBULRDBFFDURFRULDRDBRBBUFLUFURBFUFBUBLL"],"corners":["DFFBUBULLDRDURFBRFRUBFFBRFLBDUDDDBDULLFRLRULDRUFLBULBR","RBBLUUDRFLLLRRUURDLUUBFFBFFRDRDDDDDLBFFLLURLUURDFBBBBF","DFDBURUBFDUBURULRLBULRFLLFUDDBDDDRDFFLRFLBULBRLRFBRUBF","BRULUFDRFULRURBBRDLFRFFLDFRFDDDDDLDLUBFBLUFLRBULRBUBBU","DUFBURRBDLFRBRFRRLDRFUFLLFBDDUDDDLDFRUFRLFULBULBLBUUBB","UBRBUUUFFLRDFRUDRDBUUFFLFFLRDBDDDFDFLRRLLRRLDBUBLBBLBU","FBRRUUDBULLBFRRFRFRUBLFRFFLRDDDDDDDUUUBFLFLLDULRBBULBB","LLDRURFBFLBLFRUFRURLUFFUDFLRDDDDDUDRBUDLLRFLBBUUBBFBBR"],"middle":["UBUBUURLBURLURFRRRFULFFFFFFDDDDDDDDDBUULLRLLLFRRLBBBBB","LRFLUBRFFURULRURRRURRBFBFFFDDDDDDDDDBFBLLULLLLUUFBUBBB","FRRFUBLBUBUUURURRRBLRUFLFFFDDDDDDDDDLLURLRLLLFFUFBBBBB","FLUBUFRRBRLBFRLRRRFUUBFRFFFDDDDDDDDDLRUFLULLLLBUUBUBBB","ULLBUBUURFUFFRFRRRBRULFRFFFDDDDDDDDDLRRULULLLUBBLBFBBB","BRFFUBRUUFURFRURRRURLRFLFFFDDDDDDDDDUUBLLBLLLUFLLBBBBB","FBBRUFFBBRLLFRRRRRUUULFRFFFDDDDDDDDDLBRFLULLLULUUBUBBB","LFUUULBRRUUFLRRRRRUFBBFBFFFDDDDDDDDDUBLFLRLLLRLFUBUBBB"],"ycross":["BFFUULRUULUURRRRRRFRBFFFFFFDDDDDDDDDRBULLLLLLLUUBBBBBB","UBFFUUFUULRURRRRRRULBFFFFFFDDDDDDDDDBURLLLLLLLURBBBBBB","UBUUUFBUFUULRRRRRRRRRFFFFFFDDDDDDDDDLLULLLLLLFUBBBBBBB","FRLFULBBUBUFRRRRRRUURFFFFFFDDDDDDDDDUULLLLLLLUURBBBBBB","FRUFUBULRUUFRRRRRRLUBFFFFFFDDDDDDDDDLUBLLLLLLRUUBBBBBB","LBFUUUULUFFRRRRRRRBULFFFFFFDDDDDDDDDBRRLLLLLLUUUBBBBBB","UFULUUFUFUBRRRRRRRLRRFFFFFFDDDDDDDDDLUULLLLLLBUBBBBBBB","UUBUUUBUURLURRRRRRUFFFFFFFFDDDDDDDDDFRLLLLLLLRBLBBBBBB"],"yedges":["RUUUUUFUBUFLRRRRRRURLFFFFFFDDDDDDDDDULRLLLLLLFBBBBBBBB","UUFUUUFUULFURRRRRRULBFFFFFFDDDDDDDDDBBRLLLLLLLRRBBBBBB","LULUUURURFBFRRRRRRURUFFFFFFDDDDDDDDDBFBLLLLLLULUBBBBBB","LUUUUUUULBFFRRRRRRBRUFFFFFFDDDDDDDDDULRLLLLLLRBFBBBBBB","UULUUURUBUFFRRRRRRURLFFFFFFDDDDDDDDDRBBLLLLLLULFBBBBBB","FUBUUUUURULLRRRRRRFBBFFFFFFDDDDDDDDDURLLLLLLLUFRBBBBBB","UUUUUUFUFULRRRRRRRLRRFFFFFFDDDDDDDDDLFULLLLLLBBBBBBBBB","UUBUUUBUURLURRRRRRUFFFFFFFFDDDDDDDDDFRLLLLLLLRBLBBBBBB"],"ycpos":["LUBUUUBURFRLRRRRRRRFUFFFFFFDDDDDDDDDULULLLLLLUBFBBBBBB","FUUUUUUUFLRRRRRRRRLFUFFFFFFDDDDDDDDDULBLLLLLLBBRBBBBBB","LURUUULURURURRRRRRBFBFFFFFFDDDDDDDDDULULLLLLLFBFBBBBBB","FULUUUFURURURRRRRRLFBFFFFFFDDDDDDDDDULULLLLLLBBRBBBBBB","LUUUUUFURFRRRRRRRRLFUFFFFFFDDDDDDDDDBLULLLLLLBBUBBBBBB","RUUUUUBUFURLRRRRRRUFRFFFFFFDDDDDDDDDULLLLLLLLFBBBBBBBB","RUUUUUUUBURLRRRRRRBFLFFFFFFDDDDDDDDDFLRLLLLLLFBUBBBBBB","LUFUUUFURURURRRRRRUFBFFFFFFDDDDDDDDDBLRLLLLLLLBUBBBBBB"],"full":["LUUUUUFURFRRRRRRRRLFUFFFFFFDDDDDDDDDBLULLLLLLBBUBBBBBB","LUUUUULUURRRRRRRRRUFFFFFFFFDDDDDDDDDBLFLLLLLLBBUBBBBBB","BUBUUUFUFURURRRRRRLFRFFFFFFDDDDDDDDDULULLLLLLRBLBBBBBB","UUBUUUFURFRURRRRRRLFUFFFFFFDDDDDDDDDLLULLLLLLRBBBBBBBB","UUUUUUFUFURRRRRRRRLFRFFFFFFDDDDDDDDDLLULLLLLLBBBBBBBBB","LURUUUFUFURBRRRRRRLFRFFFFFFDDDDDDDDDBLULLLLLLUBUBBBBBB","LUBUUUUURFRURRRRRRFFUFFFFFFDDDDDDDDDBLLLLLLLLRBUBBBBBB"]};
+const CENL=[4,13,22,31,40,49];
+const FIXURL='https://claude.ai/artifact/RCHFRpL3vU8dfcDFrtq1GQ';
+const ZL={U:'D',D:'U',F:'F',B:'B',R:'L',L:'R'};
+const RZ2=(()=>{const Rm=rotM('z',2);return stick.map(s=>idx.get(key(app(Rm,s.p),app(Rm,s.n))))})();
+const toFixer=st=>{const o=Array(54);for(let i=0;i<54;i++)o[RZ2[i]]=ZL[st[i]];return o.join('')};
+const ROTP={l:stick.map(s=>{const Rm=rotM('y',3);return idx.get(key(app(Rm,s.p),app(Rm,s.n)))}),
+            r:stick.map(s=>{const Rm=rotM('y',1);return idx.get(key(app(Rm,s.p),app(Rm,s.n)))})};
+const rotWhole=(st,w)=>{const t=ROTP[w],o=Array(54);for(let i=0;i<54;i++)o[t[i]]=st[i];return o};
+const homeC=st=>CENL.every(i=>st[i]===SOLVED[i]);
+function normSt(st){for(let k=0;k<4;k++){if(homeC(st))return st;st=rotWhole(st,'l')}return null}
+const STAGES={
+  daisy:{mask:M.daisy,goal:D0,goalText:'Buat bunga: 4 kelopak putih di atas, mengelilingi tengah kuning.',
+    tip:'Cari pinggir yang ada putihnya. Bawa ke atas dengan kotak putih menghadap atas. Pakai kasus A sampai E di pelajaran ini. Pastikan tempat di atasnya kosong dulu.',algs:[]},
+  cross:{mask:M.cross,goal:SOLV,goalText:'Buat salib putih di bawah, dengan warna samping sama dengan tengah sisinya.',
+    tip:'Putar lapisan atas sampai warna samping kelopak sama dengan tengah sisi itu. Lalu putar sisi itu 2 kali.',algs:[]},
+  corners:{mask:M.corners,goal:SOLV,goalText:'Selesaikan seluruh lapisan putih (salib dan 4 pojok).',
+    tip:'Taruh pojok putih tepat di atas tempatnya (atas-kanan-depan), lalu ulangi rumus sampai putihnya menghadap bawah.',algs:[['Rumus pojok',A_W]]},
+  middle:{mask:M.middle,goal:SOLV,goalText:'Selesaikan dua lapisan bawah (pinggir tengah masuk semua).',
+    tip:'Pilih pinggir atas tanpa kuning. Cocokkan warna sampingnya, lalu pakai rumus kanan atau kiri sesuai warna di atasnya.',algs:[['Ke kanan',RIGHT],['Ke kiri',LEFT]]},
+  ycross:{mask:M.ycross,goal:SOLV,goalText:'Buat salib kuning di atas (sisi lain boleh belum cocok).',
+    tip:'Titik: rumus sekali. Huruf L: ujung L di belakang-kiri. Garis: garis mendatar. Lalu lakukan rumus.',algs:[['Rumus salib',A5]]},
+  yedges:{mask:M.yedges,goal:SOLV,goalText:'Sejajarkan 4 pinggir atas supaya warna sampingnya cocok.',
+    tip:'Putar lapisan atas sampai kecocokan terbanyak. Dua bersebelahan: cocoknya di belakang dan kanan. Berseberangan: rumus sekali.',algs:[['Rumus tepi',A6]]},
+  ycpos:{mask:new Set([...M.ycpos].filter(i=>!(uCorners.some(sl=>sl.st.includes(i))&&stick[i].f!=='U'))),corners:true,goal:SOLV,goalText:'Pindahkan 4 pojok kuning ke tempat yang benar (boleh masih miring).',
+    tip:'Kalau satu pojok sudah pas, pegang di depan-kanan-atas lalu rumus. Kalau tidak ada yang pas, rumus sekali dari mana saja.',algs:[['Rumus pojok',A7]]},
+  full:{mask:M.full,goal:SOLV,goalText:'Putar pojok kuning sampai seluruh kubus selesai.',
+    tip:'Taruh pojok yang belum kuning di depan-kanan-atas. Ulangi rumus sampai kuning di atas. Lalu putar HANYA lapisan atas untuk pojok berikutnya.',algs:[['Rumus putar',A8]]}
+};
+function stageScore(st,S){
+  const n=normSt(st);if(!n)return{ok:0,tot:S.mask.size-6,done:false,lost:true};
+  let ok=0;for(const i of S.mask)if(!CEN.has(i)&&n[i]===S.goal[i])ok++;
+  let tot=S.mask.size-6;
+  if(S.corners){tot+=4;for(const sl of uCorners)if(sameSet(lettersAt(n,sl),sl.faces))ok++}
+  return{ok,tot,done:ok===tot,lost:false};
+}
+function Practice(host,key){
+  const S=STAGES[key];
+  let vars=PR[key].filter(s=>!stageScore(s.split(''),S).done);if(!vars.length)vars=PR[key];
+  let vi=Math.floor(Math.random()*vars.length),st=vars[vi].split(''),hist=[],busy=false,dead=false;
+  const wrap=h('div');host.appendChild(wrap);
+  wrap.appendChild(h('p','muted','<b>Tujuan:</b> '+S.goalText+' Putar sendiri pakai tombol di bawah. Tombol “kubus” memutar seluruh kubus.'));
+  const V=Viewer(wrap);
+  const stat=h('div','pstat');wrap.appendChild(stat);
+  const pad=h('div','ppad');wrap.appendChild(pad);
+  const btns=[];
+  const mk=(parent,cls,txt,fn,label)=>{const b=h('button',cls,txt);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',fn);parent.appendChild(b);btns.push(b);return b};
+  async function doMove(m){
+    if(busy||dead)return;busy=true;lock();
+    hist.push(st);await V.animate(m);if(dead)return;
+    st=m.whole?rotWhole(st,m.t===1?'l':'r'):applyMove(st,m);busy=false;upd();
+  }
+  for(const f of ['U','D','L','R','F','B'])for(const t of [1,3]){
+    const m={f,t};mk(pad,'btn pm',sym(m),()=>doMove(m),'Putar sisi '+NAME[f]+(t===3?' berlawanan arah jarum jam':' searah jarum jam'));
+  }
+  const row2=h('div','prow');wrap.appendChild(row2);
+  mk(row2,'btn','⟲ Kubus ke kiri',()=>doMove({whole:true,t:1}),'Putar seluruh kubus, bagian depan geser ke kiri');
+  mk(row2,'btn','Kubus ke kanan ⟳',()=>doMove({whole:true,t:3}),'Putar seluruh kubus, bagian depan geser ke kanan');
+  const row3=h('div','prow3');wrap.appendChild(row3);
+  const bUndo=mk(row3,'btn','Mundur',()=>{if(busy||!hist.length)return;st=hist.pop();upd()});
+  mk(row3,'btn','Ulangi',()=>{if(busy)return;hist=[];st=vars[vi].split('');upd()});
+  mk(row3,'btn','Kubus lain',()=>{if(busy)return;vi=(vi+1)%vars.length;hist=[];st=vars[vi].split('');upd()});
+  const bHint=h('button','btn viewbtn','Petunjuk');bHint.type='button';wrap.appendChild(bHint);
+  const hint=h('div','hintbox');hint.hidden=true;
+  hint.appendChild(h('p','','<b>Petunjuk:</b> '+S.tip));
+  for(const [name,alg] of S.algs){hint.appendChild(h('p','muted',name+':'));hint.appendChild(algChips(alg))}
+  wrap.appendChild(hint);
+  bHint.addEventListener('click',()=>{hint.hidden=!hint.hidden;bHint.textContent=hint.hidden?'Petunjuk':'Tutup petunjuk'});
+  const fx=h('a','fixlink','Punya kubus asli yang acak? Buka kubus ini di Rubik Fixer 3D');fx.target='_blank';fx.rel='noopener';wrap.appendChild(fx);
+  function lock(){btns.forEach(b=>b.disabled=true)}
+  function upd(){
+    V.paint(st);
+    const sc=stageScore(st,S);
+    stat.className='pstat'+(sc.done?' done':'');
+    stat.innerHTML=sc.done?'<b>Berhasil!</b> Tahap ini selesai. Kamu boleh lanjut ke pelajaran berikutnya.':
+      '<span>Kotak yang sudah benar: <b>'+sc.ok+' dari '+sc.tot+'</b></span><div class="pbarw"><i style="width:'+Math.round(100*sc.ok/sc.tot)+'%"></i></div>';
+    btns.forEach(b=>b.disabled=false);bUndo.disabled=!hist.length;
+    fx.href=FIXURL+'#s-'+toFixer(st);
+  }
+  upd();
+  cleanups.push(()=>{dead=true;V.destroy()});
+  const api={setState(s){st=s.slice();hist=[];upd()},get state(){return st.slice()},press(i){btns[i].click()}};
+  window.__pr=api;return api;
+}
+
+/* ---------- kuis kecil ---------- */
+const QUIZ={
+0:[
+ {q:'Kepingan mana yang tidak pernah pindah tempat?',o:['Kepingan tengah','Kepingan pinggir','Kepingan pojok'],e:'Tengah tidak pernah pindah. Dia yang menentukan warna sisinya.'},
+ {q:'Apa arti R′ pada rumus?',o:['Putar sisi kanan berlawanan arah jarum jam','Putar sisi kanan dua kali','Putar sisi kiri searah jarum jam','Putar sisi kanan searah jarum jam'],e:'Tanda ′ berarti kebalikan, yaitu berlawanan arah jarum jam.'},
+ {q:'Bagaimana cara memegang kubus selama belajar di sini?',o:['Kuning di atas, hijau menghadap kamu','Putih di atas, hijau menghadap kamu','Kuning di atas, merah menghadap kamu','Hijau di atas, kuning menghadap kamu'],e:'Kuning di atas dan hijau menghadap kamu. Merah di kiri, oranye di kanan.'}],
+1:[
+ {q:'Berapa kelopak yang harus ada di bunga?',o:['4','2','6','8'],e:'Empat kelopak putih, satu di tiap sisi tengah kuning.'},
+ {q:'Sebelum memasukkan kelopak baru, tempat di atasnya harus bagaimana?',o:['Kosong, belum ada kelopak','Sudah ada kelopak','Berwarna kuning','Berwarna putih'],e:'Kalau tempatnya penuh, kelopak lama akan terdorong keluar. Putar lapisan atas sampai kosong.'},
+ {q:'Putih menghadap bawah dan kepingan ada di depan-bawah. Apa yang dilakukan?',o:['Putar atas sampai tempat di atasnya kosong, lalu putar depan 2 kali','Putar kanan 1 kali','Putar bawah 2 kali','Langsung putar atas 1 kali'],e:'Itu kasus A: kosongkan tempat di atas, lalu F2.'}],
+2:[
+ {q:'Kelopak sudah cocok warna sampingnya dengan tengah. Berapa kali sisi itu diputar?',o:['2 kali','1 kali','3 kali','4 kali'],e:'Dua kali putar membawa kelopak turun ke bawah.'},
+ {q:'Apa yang diputar untuk mencocokkan warna samping kelopak?',o:['Hanya lapisan atas','Seluruh kubus','Lapisan bawah','Sisi kanan'],e:'Lapisan atas diputar sampai warna samping kelopak sama dengan tengah sisi itu.'},
+ {q:'Kapan salib putih dianggap selesai?',o:['Putih di bawah dan warna samping sama dengan tengah sisinya','Putih di bawah saja','Putih di atas','Empat pinggir putih di sisi depan'],e:'Dilihat dari samping, garis warnanya harus lurus.'}],
+3:[
+ {q:'Apa rumus untuk memasukkan pojok putih?',o:['R U R′ U′','F R U R′ U′ F′','R′ D′ R D','U R U′ R′'],e:'R U R′ U′ diulang sampai putihnya menghadap bawah.'},
+ {q:'Putih pada pojok menghadap depan. Berapa kali rumus diulang?',o:['5 kali','1 kali','3 kali','2 kali'],e:'Menghadap kanan 1 kali, menghadap atas 3 kali, menghadap depan 5 kali.'},
+ {q:'Pojok sudah di bawah tapi miring atau salah tempat. Apa yang dilakukan?',o:['Rumus 1 kali supaya naik ke atas, lalu mulai lagi','Biarkan saja','Putar bawah 2 kali','Putar seluruh kubus 4 kali'],e:'Keluarkan dulu ke atas, lalu pasang dengan cara biasa.'}],
+4:[
+ {q:'Pinggir mana yang dipindahkan ke lapisan tengah?',o:['Pinggir atas yang tidak ada kuningnya','Pinggir atas yang ada kuningnya','Pinggir bawah','Pojok atas'],e:'Pinggir yang ada kuningnya menjadi bagian salib kuning nanti, jadi tetap di atas.'},
+ {q:'Warna atas pinggir sama dengan tengah kanan. Rumus apa yang dipakai?',o:['Rumus kanan','Rumus kiri','Rumus pojok','Tidak perlu rumus'],e:'Warna atas menentukan ke mana pinggir itu pergi: kanan atau kiri.'},
+ {q:'Tidak ada pinggir tanpa kuning di atas, tapi lapisan tengah belum selesai. Artinya?',o:['Ada pinggir yang salah tempat di tengah','Kubus rusak','Sudah selesai','Pojok putihnya salah'],e:'Keluarkan pinggir itu dengan rumus kanan sekali, lalu mulai lagi.'}],
+5:[
+ {q:'Apa rumus untuk salib kuning?',o:['F R U R′ U′ F′','R U R′ U′','R′ D′ R D','R U R′ U R U2 R′ U'],e:'F R U R′ U′ F′ diulang sampai jadi salib.'},
+ {q:'Pola huruf L. Bagaimana memegangnya sebelum rumus?',o:['Ujung L di belakang dan kiri','Ujung L di depan','Ujung L di kanan-depan','Tidak perlu dipegang khusus'],e:'Ujung L di belakang-kiri, lalu rumus.'},
+ {q:'Pola garis. Bagaimana memegangnya sebelum rumus?',o:['Garisnya mendatar, kiri ke kanan','Garisnya menurun','Garisnya miring','Tidak perlu dipegang khusus'],e:'Garis mendatar, lalu lakukan rumus.'}],
+6:[
+ {q:'Apa yang diputar pertama kali untuk menyejajarkan tepi kuning?',o:['Hanya lapisan atas','Seluruh kubus','Sisi kanan','Lapisan bawah'],e:'Putar lapisan atas sampai kecocokan terbanyak.'},
+ {q:'Dua pinggir cocok dan bersebelahan. Di mana yang cocok dipegang?',o:['Di belakang dan kanan','Di depan dan kiri','Di depan dan kanan','Di kiri dan belakang'],e:'Yang cocok di belakang dan kanan, lalu rumus.'},
+ {q:'Dua pinggir cocok tapi berseberangan. Apa yang dilakukan?',o:['Rumus sekali dari posisi mana saja','Putar atas 2 kali','Putar bawah','Mulai dari awal'],e:'Satu rumus akan membuat dua yang cocok bersebelahan. Lalu ikuti aturan sebelumnya.'}],
+7:[
+ {q:'Di tahap ini, pojok kuning harus bagaimana?',o:['Ada di tempat yang benar, boleh masih miring','Menghadap atas semua','Berwarna sama dengan sisi depan','Tidak boleh berada di atas'],e:'Tiga warna pojok harus cocok dengan tiga tengah di sekitarnya. Miringnya diurus di tahap terakhir.'},
+ {q:'Baru satu pojok yang di tempat. Di mana dia dipegang sebelum rumus?',o:['Depan-kanan-atas','Belakang-kiri-atas','Depan-kiri-bawah','Di mana saja'],e:'Taruh di depan-kanan-atas, lalu lakukan rumus.'},
+ {q:'Tidak ada pojok yang di tempat. Apa yang dilakukan?',o:['Rumus sekali dari posisi mana saja','Putar atas 2 kali','Putar seluruh kubus','Selesai'],e:'Setelah sekali rumus akan ada satu pojok yang pas.'}],
+8:[
+ {q:'Apa rumus untuk memutar pojok kuning?',o:['R′ D′ R D','R U R′ U′','F R U R′ U′ F′','U R U′ L′ U R′ U′ L'],e:'R′ D′ R D diulang sampai kuningnya menghadap atas.'},
+ {q:'Biasanya rumus ini diulang berapa kali per pojok?',o:['2 atau 4 kali','1 atau 3 kali','6 kali','10 kali'],e:'Dua kali atau empat kali, tergantung arah kuningnya.'},
+ {q:'Setelah satu pojok selesai, apa yang diputar untuk pindah ke pojok berikutnya?',o:['Hanya lapisan atas','Seluruh kubus','Sisi kanan','Lapisan bawah'],e:'Hanya lapisan atas. Memutar seluruh kubus akan membuat bingung.'}]
+};
+const QK='rubik-belajar-kuis';
+const qBest=()=>{try{return JSON.parse(localStorage.getItem(QK))||{}}catch(e){return{}}};
+const qSave=(i,s)=>{try{const b=qBest();if(!(b[i]>=s)){b[i]=s;localStorage.setItem(QK,JSON.stringify(b))}}catch(e){}};
+function Quiz(i){
+  const qs=QUIZ[i],c=h('div','card');let n=0,score=0;
+  const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+  function show(){
+    c.innerHTML='<span class="k">Kuis kecil</span>';
+    if(n>=qs.length){
+      qSave(i,score);refreshChips();
+      c.appendChild(h('h3','','Nilaimu: '+score+' dari '+qs.length));
+      c.appendChild(h('p','',score===qs.length?'Bagus sekali! Kamu siap lanjut.':score>=2?'Hampir sempurna. Kalau mau, baca lagi bagian yang kurang pas.':'Tidak apa-apa. Baca lagi pelajaran di atas, lalu coba kuisnya lagi.'));
+      const b=h('button','btn','Ulangi kuis');b.type='button';b.addEventListener('click',()=>{n=0;score=0;show()});c.appendChild(b);return;
+    }
+    const q=qs[n];
+    c.appendChild(h('h3','','Soal '+(n+1)+' dari '+qs.length));
+    c.appendChild(h('p','',q.q));
+    const list=h('div','opts'),fb=h('div','fb');fb.setAttribute('aria-live','polite');
+    let answered=false;
+    shuffle(q.o.map((t,j)=>({t,ok:j===0}))).forEach(o=>{
+      const b=h('button','opt',o.t);b.type='button';
+      b.addEventListener('click',()=>{
+        if(answered)return;answered=true;
+        if(o.ok){score++;b.classList.add('right');fb.innerHTML='<b>Betul!</b> '+q.e}
+        else{b.classList.add('wrong');[...list.children].forEach(x=>{if(x.textContent===q.o[0])x.classList.add('right')});fb.innerHTML='<b>Belum tepat.</b> Jawaban yang benar: '+q.o[0]+'. '+q.e}
+        const nx=h('button','btn primary',n+1<qs.length?'Soal berikutnya':'Lihat nilai');nx.type='button';
+        nx.addEventListener('click',()=>{n++;show()});fb.appendChild(nx);
+      });
+      list.appendChild(b);
+    });
+    c.append(list,fb);
+  }
+  show();return c;
+}
+
+/* ---------- navigasi ---------- */
+const KEY='rubik-belajar-step';
+let cur=0;
+try{const v=+localStorage.getItem(KEY);if(v>=0&&v<LESSONS.length)cur=v}catch(e){}
+const bar=$('bar'),view=$('view');
+const lch=LESSONS.map((l,i)=>{const b=h('button','lchip');b.addEventListener('click',()=>go(i));$('lchips').appendChild(b);return b});
+function refreshChips(){const qb=qBest();LESSONS.forEach((l,i)=>{lch[i].textContent=(i+1)+'. '+l.t+(QUIZ[i]&&qb[i]===QUIZ[i].length?' ✓':'')})}
+const PKEYS=[null,'daisy','cross','corners','middle','ycross','yedges','ycpos','full',null];
+function render(){
+  clean();view.innerHTML='';bar.innerHTML='';
+  LESSONS.forEach((_,i)=>{bar.appendChild(h('i',i<cur?'on':i===cur?'now':''))});
+  $('where').textContent='Pelajaran '+(cur+1)+' dari '+LESSONS.length;
+  const head=h('h2','',LESSONS[cur].t);view.appendChild(head);
+  LESSONS[cur].build(view);
+  if(PKEYS[cur]){const pc=h('div','card','<h3>Coba sendiri</h3>');Practice(pc,PKEYS[cur]);view.appendChild(pc)}
+  if(QUIZ[cur])view.appendChild(Quiz(cur));
+  refreshChips();
+  $('bBack').disabled=cur===0;
+  $('bNext').textContent=cur===0?'Mulai belajar':cur<LESSONS.length-1?'Lanjut':'Ulangi dari awal';
+  lch.forEach((b,i)=>b.classList.toggle('cur',i===cur));
+  try{localStorage.setItem(KEY,String(cur))}catch(e){}
+}
+function go(i){cur=(i+LESSONS.length)%LESSONS.length;render();try{window.scrollTo(0,0)}catch(e){}}
+$('bBack').addEventListener('click',()=>go(cur-1));
+$('bNext').addEventListener('click',()=>go(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft'&&cur>0)go(cur-1)});
+render();
+})();
+</script>
